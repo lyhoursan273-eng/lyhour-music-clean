@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff8fb" />
+  <meta name="description" content="Lyhour Music — your personal music library. Import, organize, and listen to your music online or offline." />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Lyhour Music</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Lyhour Music home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><circle class="brand-hole" cx="24" cy="24" r="5"/><path d="M26 12v12.5a5 5 0 1 1-3-4.58V15l11-2v9.5a5 5 0 1 1-3-4.58V11z"/></svg></span>
+        <span class="brand-name">lyhour<span> music</span></span>
+      </a>
+
+      <div class="side-label">MENU</div>
+      <nav class="primary-nav">
+        <button class="nav-item is-active" data-page="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+        <button class="nav-item" data-page="library"><span class="nav-icon">▤</span><span>Your Library</span><span class="nav-count" id="libraryCount">0</span></button>
+        <button class="nav-item" data-page="playlists"><span class="nav-icon">☷</span><span>Playlists</span></button>
+        <button class="nav-item" data-page="favorites"><span class="nav-icon">♡</span><span>Favorites</span></button>
+      </nav>
+
+      <div class="playlist-heading">
+        <span class="side-label">YOUR PLAYLISTS</span>
+        <button class="round-icon small" id="createPlaylistSide" aria-label="Create playlist" title="Create playlist">＋</button>
+      </div>
+      <div class="sidebar-playlists" id="sidebarPlaylists"></div>
+
+      <div class="sidebar-bottom">
+        <div class="sync-mini">
+          <span class="sync-mini-icon">☁</span>
+          <div><strong>Keep music in sync</strong><small id="cloudStatus">Set up cloud sync</small></div>
+        </div>
+        <button class="sync-button" id="openCloudSettings"><span>Sync devices</span><span>↗</span></button>
+        <div class="account-line"><span class="account-avatar" id="accountAvatar">L</span><span class="account-label" id="accountLabel">Local library</span><button class="text-icon" id="accountAction" title="Cloud account">⋯</button></div>
+      </div>
+    </aside>
+
+    <div class="mobile-scrim" id="mobileScrim"></div>
+
+    <main class="main-column">
+      <header class="topbar">
+        <button class="round-icon menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div class="crumb"><span>Your space</span><b id="breadcrumb">Home</b></div>
+        <label class="search-wrap"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search songs, artists..." autocomplete="off"/><kbd>⌘ K</kbd></label>
+        <button class="profile-button" id="profileButton" aria-label="Account settings">L</button>
+      </header>
+
+      <section class="page-content" id="pageContent">
+        <div class="page-heading">
+          <div><span class="eyebrow">YOUR PERSONAL SOUNDTRACK</span><h1 id="pageTitle">A little music, a lot of mood.</h1><p id="pageSubtitle">Your songs, your playlists, your space.</p></div>
+          <button class="button button-primary" id="addMusicButton"><span class="button-plus">＋</span> Add music</button>
+          <input id="musicInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden />
+        </div>
+
+        <section class="hero" id="homeHero">
+          <div class="hero-copy"><span class="hero-kicker"><i></i> YOUR MUSIC, YOUR WAY</span><h2>Every song<br/>has a place here.</h2><p>Bring your favorite tracks together.<br class="desktop-only"/> Make playlists for every kind of day.</p><button class="button button-light" id="heroAddButton">Build your library <span>＋</span></button></div>
+          <div class="hero-visual" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-record"><div class="record-label"><span>LM</span></div></div><div class="hero-spark spark-one">✦</div><div class="hero-spark spark-two">♪</div><div class="hero-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </section>
+
+        <section class="section-block" id="recentSection">
+          <div class="section-title-row"><div><h2 id="collectionTitle">Recently added</h2><p id="collectionHint">Your latest additions, all in one place.</p></div><button class="link-button" id="seeLibraryButton">View library <span>→</span></button></div>
+          <div class="track-table-wrap"><div class="track-table-head"><span class="track-col-number">#</span><span>SONG</span><span>DATE ADDED</span><span class="duration-col">DURATION</span><span></span></div><div id="trackRows"></div></div>
+          <div class="empty-state" id="emptyState"><div class="empty-art"><span>♫</span></div><h3>Your library is waiting for its first song</h3><p>Choose audio files from this device to start building your collection.</p><button class="button button-primary" id="emptyAddButton">＋ Import your first songs</button></div>
+        </section>
+
+        <section class="section-block playlist-section" id="playlistSection">
+          <div class="section-title-row"><div><h2>Your playlists</h2><p>Little collections for every mood.</p></div><button class="button button-outline" id="createPlaylistMain">＋ New playlist</button></div>
+          <div class="playlist-grid" id="playlistGrid"></div>
+          <div class="playlist-empty" id="playlistEmpty"><span class="playlist-empty-icon">♫</span><strong>No playlists yet</strong><small>Create your first collection and give it a name.</small><button class="text-button" id="createPlaylistEmpty">Create a playlist <span>→</span></button></div>
+        </section>
+
+        <div class="offline-banner"><span class="offline-symbol">⌁</span><div><strong>Made for your offline moments</strong><small>Music you import is saved on this device. Cloud sync needs an internet connection.</small></div><span class="online-indicator" id="connectionStatus"><i></i> Online</span></div>
+      </section>
+    </main>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-item is-active" data-page="home"><span>⌂</span><small>Home</small></button>
+      <button class="mobile-nav-item" data-page="library"><span>▤</span><small>Library</small></button>
+      <button class="mobile-nav-item" data-page="playlists"><span>☷</span><small>Playlists</small></button>
+      <button class="mobile-nav-item" data-page="favorites"><span>♡</span><small>Favorites</small></button>
+    </nav>
+
+    <footer class="player-bar" aria-label="Music player">
+      <div class="now-playing">
+        <div class="now-cover cover-placeholder" id="nowCover"><span>♫</span></div>
+        <div class="now-text"><strong id="nowTitle">Nothing playing yet</strong><small id="nowArtist">Choose a song to begin</small></div>
+        <button class="player-heart" id="nowFavorite" aria-label="Favorite current song" disabled>♡</button>
+      </div>
+      <div class="player-center">
+        <div class="playback-controls">
+          <button class="player-control" id="shuffleButton" title="Shuffle" aria-label="Shuffle">⤨</button>
+          <button class="player-control" id="previousButton" title="Previous" aria-label="Previous song">|◀</button>
+          <button class="main-play" id="playButton" title="Play" aria-label="Play">▶</button>
+          <button class="player-control" id="nextButton" title="Next" aria-label="Next song">▶|</button>
+          <button class="player-control" id="repeatButton" title="Repeat off" aria-label="Repeat">⟲</button>
+        </div>
+        <div class="seek-row"><span id="elapsedTime">0:00</span><input type="range" id="seekSlider" min="0" max="100" value="0" aria-label="Seek through song"/><span id="totalTime">0:00</span></div>
+      </div>
+      <div class="player-volume"><span>♬</span><input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"/></div>
+    </footer>
+    <audio id="audioElement" preload="metadata"></audio>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="modal" id="playlistDialog">
+    <form method="dialog" class="modal-card" id="playlistForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <span class="modal-eyebrow">MAKE IT YOURS</span><h2 id="playlistDialogTitle">Create a playlist</h2><p>Give this collection a name that feels like you.</p>
+      <label class="field-label" for="playlistName">Playlist name</label><input class="text-field" id="playlistName" maxlength="50" placeholder="e.g. Late night thoughts" required />
+      <div class="modal-actions"><button class="button button-outline" value="cancel">Cancel</button><button class="button button-primary" id="savePlaylistButton" value="default">Save playlist</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="playlistActionsDialog">
+    <div class="modal-card">
+      <button class="modal-close" id="closePlaylistActions" aria-label="Close">×</button>
+      <span class="modal-eyebrow">PLAYLIST OPTIONS</span><h2 id="playlistActionsName">Manage playlist</h2><p>Update the name or remove this playlist. Your songs stay in the library.</p>
+      <div class="modal-actions"><button class="button button-outline" id="renamePlaylistAction">Rename</button><button class="button button-danger" id="deletePlaylistAction">Delete playlist</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="editSongDialog">
+    <form method="dialog" class="modal-card" id="editSongForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <span class="modal-eyebrow">YOUR MUSIC DETAILS</span><h2>Edit song details</h2><p>Give your track the right name and artwork.</p>
+      <input id="editSongId" type="hidden" />
+      <label class="field-label" for="editTitle">Song title</label><input class="text-field" id="editTitle" maxlength="120" required />
+      <label class="field-label" for="editArtist">Artist</label><input class="text-field" id="editArtist" maxlength="120" placeholder="Unknown artist" />
+      <label class="field-label" for="editAlbum">Album / collection</label><input class="text-field" id="editAlbum" maxlength="120" placeholder="Optional" />
+      <label class="field-label" for="editArtwork">Cover artwork (optional)</label><input class="file-field" id="editArtwork" type="file" accept="image/*" />
+      <div class="modal-actions"><button class="button button-outline" value="cancel">Cancel</button><button class="button button-primary" id="saveSongButton" value="default">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="addToPlaylistDialog">
+    <form method="dialog" class="modal-card">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <span class="modal-eyebrow">SORT YOUR SOUNDTRACK</span><h2>Add to a playlist</h2><p>Choose where this song belongs.</p>
+      <div class="choice-list" id="playlistChoices"></div>
+      <div class="modal-actions"><button class="button button-outline" value="cancel">Close</button><button class="button button-primary" id="createFromChoice" value="default">＋ New playlist</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="cloudDialog">
+    <form method="dialog" class="modal-card cloud-modal-card" id="cloudForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <span class="modal-eyebrow">YOUR DEVICES, IN SYNC</span><h2>Connect your music</h2>
+      <p>Set up your own Firebase project to sync tracks, playlists and favorites between devices. Your local music works without an account.</p>
+      <div class="cloud-steps"><strong>Before connecting</strong><ol><li>Create a Firebase project.</li><li>Enable Email/Password sign-in, Firestore and Storage.</li><li>Paste your Firebase web app configuration below.</li></ol><a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer">Open Firebase Console ↗</a></div>
+      <label class="field-label" for="firebaseConfig">Firebase web configuration (JSON)</label><textarea class="text-field config-field" id="firebaseConfig" rows="5" spellcheck="false" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","appId":"..."}'></textarea>
+      <div class="cloud-auth-fields"><label class="field-label" for="cloudEmail">Email</label><input class="text-field" id="cloudEmail" type="email" placeholder="you@example.com" autocomplete="username"/><label class="field-label" for="cloudPassword">Password</label><input class="text-field" id="cloudPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password"/></div>
+      <div class="modal-actions cloud-actions"><button class="button button-outline" id="saveFirebaseConfig" value="default">Save config</button><button class="button button-outline" id="cloudSignUp" value="default">Create account</button><button class="button button-primary" id="cloudSignIn" value="default">Sign in</button></div>
+      <div class="cloud-footnote">Firebase configuration is public client configuration, not a password. Protect your data with the security rules included in the project. Cloud storage and downloads may be subject to Firebase plan limits.</div>
+      <button class="text-button signout-button" type="button" id="cloudSignOut" hidden>Sign out</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
